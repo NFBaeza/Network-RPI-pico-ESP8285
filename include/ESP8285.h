@@ -24,6 +24,7 @@ public:
     ESP8285Controller& operator=(const ESP8285Controller&) = delete;
 
     Response sendCommand(const char* cmd, uint32_t timeout_ms = 10000);
+    std::string waitForDataMQTT(uint32_t timeout_ms = 10000);
     
     bool connectWiFi(const char* WIFI_SSID, const char* WIFI_PASSWORD);
     std::string getIP();

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <stdio.h>
+#include <stdint.h>
+#include <string>
 #include "ESP8285.h"
 
 
@@ -35,9 +37,9 @@ public:
     ~MQTTController();
 
     bool connect(const char* brokerIP, int port, int reconnect = 1);
-    bool subcriptTopic(const char* topic, int qos = 0);
-    bool publish(const char* msg, const char* topic, int qos = 0);
-    char* recievefrom(const char* topic, int qos = 0);
+    bool subscription2Topic(const char* topic, int qos = 0);
+    bool publish2Topic(const char* msg, const char* topic, int qos = 0);
+    std::string recievefromTopic(const char* topic, uint32_t timeout_ms = 10000);
     void disconnect();
 
 private:

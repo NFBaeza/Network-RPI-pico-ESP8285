@@ -26,9 +26,11 @@ int main() {
     MQTTController mqttConection = MQTTController("0","leaf1");
 
     mqttConection.connect("192.168.1.19", 2001);
-    mqttConection.subcriptTopic("sensors/", 0);
+    mqttConection.subscription2Topic("sensors/", 0);
+    mqttConection.publish2Topic("3.555","sensors/", 0);
+    //mqttConection.disconnect();
 
     while (true) {
-        tight_loop_contents();
+        mqttConection.recievefromTopic("sensors/");
     }
 }

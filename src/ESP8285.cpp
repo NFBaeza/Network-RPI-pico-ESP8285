@@ -63,6 +63,25 @@ Response ESP8285Controller::waitForResponse(uint32_t timeout_ms) {
 }
 
 
+std::string ESP8285Controller::waitForDataMQTT(uint32_t timeout_ms) {
+    char buf[512];
+    int pos = 0;
+    absolute_time_t deadline = make_timeout_time_ms(timeout_ms);
+
+    while (!time_reached(deadline)) {
+        if (!uart_is_readable_within_us(UART_ID, 10000)) continue;
+
+        char c = uart_getc(UART_ID);
+        if (pos < (int)sizeof(buf) - 1) buf[pos++] = c;
+        buf[pos] = '\0';
+
+        if (pos > 0 && buf[pos - 1] == '\n' && strstr(buf, "+MQTTSUBRECV:")) {
+            return std::string(buf, pos);
+        }
+    }
+    return "";
+}
+
 bool ESP8285Controller::connectWiFi(const char* WIFI_SSID, const char* WIFI_PASSWORD){
     if (!sendCommand("AT").ok) {
         printf("No response from ESP8285. Check wiring.\n");

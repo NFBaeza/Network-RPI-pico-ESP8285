@@ -52,7 +52,7 @@ bool MQTTController::connect(const char* brokerIP, const int port, int reconnect
     printf("Connection successed\n");
     return true;
 }
-bool MQTTController::subcriptTopic(const char* topic, int qos){
+bool MQTTController::subscription2Topic(const char* topic, int qos){
     char commandSubscript[250];
     snprintf(commandSubscript, sizeof(commandSubscript),
         "AT+MQTTSUB=0,\"%s\",%d", topic, qos);
@@ -66,6 +66,45 @@ bool MQTTController::subcriptTopic(const char* topic, int qos){
     return true;
 }
 
+bool MQTTController::publish2Topic(const char* msg, const char* topic, int qos){
+    char commandPublish[250];
+    snprintf(commandPublish, sizeof(commandPublish),
+        "AT+MQTTPUB=0,\"%s\",\"%s\",%d,0", topic, msg, qos);
+    Response result = wifi.sendCommand(commandPublish);
+    if(!result.ok){
+        printf("There is some issues with publishing\n");
+        printf("Error: %s\n", result.data.c_str());
+        return false;
+    }
+    printf("Message has been publisdhed at topic %s\n", topic);
+    return true;
+}
+
+std::string MQTTController::recievefromTopic(const char* topic, uint32_t timeout_ms){
+    std::string raw = wifi.waitForDataMQTT(timeout_ms);
+
+    if (raw.empty()) {
+        //printf("No message received on topic: %s\n", topic);
+        return "";
+    }
+
+    const std::string prefix = "+MQTTSUBRECV:";
+    size_t pos = raw.find(prefix);
+    if (pos == std::string::npos) return "";
+
+    size_t comma1 = raw.find(',', pos);           // after link_id
+    size_t comma2 = raw.find(',', comma1 + 1);    // after topic
+    size_t comma3 = raw.find(',', comma2 + 1);    // after length
+    if (comma3 == std::string::npos) return "";
+
+    size_t end = raw.find('\r', comma3 + 1);
+    if (end == std::string::npos) end = raw.find('\n', comma3 + 1);
+
+    std::string msg = raw.substr(comma3 + 1, end - comma3 - 1);
+    printf("Received [%s]: %s\n", topic, msg.c_str());
+    return msg;
+}
+
 void MQTTController::disconnect(){
     char cmd[50] = "AT+MQTTCLEAN=0";
     if(!wifi.sendCommand(cmd).ok){
@@ -73,5 +112,5 @@ void MQTTController::disconnect(){
     }
     printf("MQTT Conections has been disconected\n");
 }
-// bool MQTTController::publish(const char* msg, const char* topic, int qos = 0);
-// char* MQTTController::recievefrom(const char* topic, int qos = 0);
+
+
